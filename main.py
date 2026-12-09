@@ -24,12 +24,6 @@ def save_assignments(assignments):
         writer.writerows(assignments)
 
 
-def get_next_id(assignments):
-    if len(assignments) == 0:
-        return 1
-    return max(int(item["id"]) for item in assignments) + 1
-
-
 def add_assignment(assignments):
     course = input("Course name: ").strip()
     description = input("Assignment description: ").strip()
@@ -46,13 +40,14 @@ def add_assignment(assignments):
         priority = "Medium"
 
     assignment = {
-        "id": str(get_next_id(assignments)),
+        "id": str(len(assignments) + 1),
         "course": course,
         "description": description,
         "due_date": due_date,
         "priority": priority,
         "status": "Incomplete"
     }
+
     assignments.append(assignment)
     save_assignments(assignments)
     print("Assignment added.")
@@ -70,7 +65,6 @@ def view_assignments(assignments):
 
 
 def view_upcoming(assignments):
-    today = datetime.today().date().isoformat()
     incomplete = [item for item in assignments if item["status"] == "Incomplete"]
     incomplete.sort(key=lambda item: item["due_date"])
 
@@ -79,91 +73,21 @@ def view_upcoming(assignments):
         return
 
     for item in incomplete:
-        if item["due_date"] < today:
-            label = "OVERDUE"
-        else:
-            label = "Upcoming"
-        print(label, "-", item["course"], "-", item["description"],
+        print(item["course"], "-", item["description"],
               "| Due:", item["due_date"])
-
-
-def search_by_course(assignments):
-    course = input("Enter course to search for: ").strip().lower()
-    found = False
-
-    for item in assignments:
-        if course in item["course"].lower():
-            print(item["id"], "-", item["course"], "-", item["description"],
-                  "| Due:", item["due_date"], "|", item["status"])
-            found = True
-
-    if not found:
-        print("No assignments found for that course.")
 
 
 def mark_complete(assignments):
     assignment_id = input("Enter assignment ID to mark complete: ").strip()
+
     for item in assignments:
         if item["id"] == assignment_id:
             item["status"] = "Complete"
             save_assignments(assignments)
             print("Assignment marked complete.")
             return
+
     print("Assignment ID not found.")
-
-
-def edit_assignment(assignments):
-    assignment_id = input("Enter assignment ID to edit: ").strip()
-    for item in assignments:
-        if item["id"] == assignment_id:
-            new_description = input("New description (press Enter to keep current): ").strip()
-            new_due_date = input("New due date YYYY-MM-DD (press Enter to keep current): ").strip()
-
-            if new_description:
-                item["description"] = new_description
-            if new_due_date:
-                try:
-                    datetime.strptime(new_due_date, "%Y-%m-%d")
-                    item["due_date"] = new_due_date
-                except ValueError:
-                    print("Date was not changed because the format was incorrect.")
-
-            save_assignments(assignments)
-            print("Assignment updated.")
-            return
-    print("Assignment ID not found.")
-
-
-def delete_assignment(assignments):
-    assignment_id = input("Enter assignment ID to delete: ").strip()
-    for item in assignments:
-        if item["id"] == assignment_id:
-            confirm = input("Delete this assignment? (y/n): ").strip().lower()
-            if confirm == "y":
-                assignments.remove(item)
-                save_assignments(assignments)
-                print("Assignment deleted.")
-            else:
-                print("Delete cancelled.")
-            return
-    print("Assignment ID not found.")
-
-
-def count_by_course(assignments):
-    counts = {}
-    for item in assignments:
-        if item["status"] == "Incomplete":
-            course = item["course"]
-            if course in counts:
-                counts[course] += 1
-            else:
-                counts[course] = 1
-
-    if not counts:
-        print("No incomplete assignments.")
-    else:
-        for course in counts:
-            print(course, ":", counts[course], "incomplete assignment(s)")
 
 
 def main():
@@ -173,13 +97,9 @@ def main():
         print("\nStudent Assignment Tracker")
         print("1. Add assignment")
         print("2. View all assignments")
-        print("3. View upcoming and overdue")
-        print("4. Search by course")
-        print("5. Mark assignment complete")
-        print("6. Edit assignment")
-        print("7. Delete assignment")
-        print("8. Count incomplete assignments by course")
-        print("9. Save and exit")
+        print("3. View upcoming assignments")
+        print("4. Mark assignment complete")
+        print("5. Save and exit")
 
         choice = input("Choose an option: ").strip()
 
@@ -190,22 +110,15 @@ def main():
         elif choice == "3":
             view_upcoming(assignments)
         elif choice == "4":
-            search_by_course(assignments)
-        elif choice == "5":
             mark_complete(assignments)
-        elif choice == "6":
-            edit_assignment(assignments)
-        elif choice == "7":
-            delete_assignment(assignments)
-        elif choice == "8":
-            count_by_course(assignments)
-        elif choice == "9":
+        elif choice == "5":
             save_assignments(assignments)
             print("Saved. Goodbye!")
             break
         else:
-            print("Please choose a number from 1 to 9.")
+            print("Please choose a number from 1 to 5.")
 
 
 if __name__ == "__main__":
     main()
+
