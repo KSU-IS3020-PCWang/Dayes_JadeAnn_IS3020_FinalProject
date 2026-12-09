@@ -90,3 +90,5 @@ I also focused on keeping the code understandable and appropriate for my current
 Complete `AI_USAGE.md` and summarize the most important AI-assisted improvements here.
 
 AI helped improve the program by adding assignment editing and deleting, overdue date tracking, sorting by due date, counting incomplete assignments by course, and improving CSV saving and loading. The code was also simplified to make it easier to understand and maintain.
+
+Project setup checkpoint 
